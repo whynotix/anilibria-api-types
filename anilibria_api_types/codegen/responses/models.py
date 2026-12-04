@@ -239,6 +239,7 @@ class AnimeReleasesV1ReleaseEpisode(BaseModel):
     rutube_id: str | None = None
     youtube_id: str | None = None
     updated_at: dt.datetime | None = None
+    published_at: dt.datetime | None = None
     sort_order: float | None = None
     release_id: float | None = None
     name_english: str | None = None
