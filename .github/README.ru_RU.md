@@ -43,8 +43,9 @@ python -m anilibria_api_types.main
 
 ## CI
 
-- `.github/workflows/codegen-refresh.yml` (еженедельно): перегенерирует codegen и открывает PR, если закоммиченные файлы изменились.
-- `.github/workflows/python-publish.yml` (release): собирает и публикует на PyPI.
+- `.github/workflows/codegen-refresh.yml` (еженедельно): перегенерирует codegen и, если он изменился, открывает PR с patch-bump версии в `pyproject.toml`.
+- `.github/workflows/automatic-release.yml`: после попадания новой версии в `main` создаёт GitHub Release с автоматически сгенерированными notes и запускает публикацию.
+- `.github/workflows/python-publish.yml`: собирает и публикует пакет в PyPI при GitHub Release; также вызывается автоматическим workflow.
 
 ## Лицензия
 

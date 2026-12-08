@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: dev
+          fetch-depth: 0
 
       - name: Create .env
         run: echo 'MAIN_FOLDER_NAME="anilibria_api_types"' > .env
@@ -36,22 +37,57 @@ jobs:
           poetry run ruff check --fix --unsafe-fixes --exit-zero anilibria_api_types/codegen
           poetry run ruff format anilibria_api_types/codegen || true
 
+      - name: Bump patch version when codegen changes
+        id: version
+        run: |
+          if [[ -z "$(git status --porcelain -- anilibria_api_types/codegen)" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python - <<'PY'
+          import re
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          current = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          versions = [tuple(map(int, current.split(".")))]
+          for tag in subprocess.check_output(["git", "tag", "--list"], text=True).splitlines():
+              match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag)
+              if match:
+                  versions.append(tuple(map(int, match.groups())))
+
+          major, minor, patch = max(versions)
+          next_version = f"{major}.{minor}.{patch + 1}"
+          subprocess.run(["poetry", "version", next_version], check=True)
+          PY
+
+          poetry lock
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "version=$(poetry version --short)" >> "$GITHUB_OUTPUT"
+
       - name: Show diff
         run: git status --short
 
       - name: Create pull request
+        if: steps.version.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          add-paths: anilibria_api_types/codegen
-          commit-message: "chore: regenerate codegen"
+          add-paths: |
+            anilibria_api_types/codegen
+            pyproject.toml
+            poetry.lock
+          commit-message: "chore: regenerate codegen and bump version"
           branch: codegen/refresh
           base: dev
-          title: "chore: regenerate codegen"
+          title: "chore: regenerate codegen and bump version"
           labels: automated-pr
           body: |
             Weekly automatic regeneration of the AniLibria codegen output.
 
-            If you're seeing this PR, the upstream OpenAPI schema changed and the
-            committed generated files under `anilibria_api_types/codegen/` are now
-            out of date.
+            This PR is created only when the generated code changes. It includes a
+            patch version bump to `${{ steps.version.outputs.version }}`; a GitHub
+            Release with generated release notes and PyPI publication follow after
+            the change reaches `main`.
           delete-branch: true
