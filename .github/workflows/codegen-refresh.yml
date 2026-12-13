@@ -1,9 +1,8 @@
-name: Weekly codegen refresh
+name: Monthly codegen refresh
 
 on:
   schedule:
-    # Every Monday at 03:00 UTC
-    - cron: "0 3 * * 1"
+    - cron: "0 3 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -11,7 +10,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: weekly-codegen-refresh
+  group: monthly-codegen-refresh
   cancel-in-progress: false
 
 jobs:
@@ -49,7 +48,7 @@ jobs:
           title: "chore: regenerate codegen"
           labels: automated-pr
           body: |
-            Weekly automatic regeneration of the AniLibria codegen output.
+            Monthly automatic regeneration of the AniLibria codegen output.
 
             If you're seeing this PR, the upstream OpenAPI schema changed and the
             committed generated files under `anilibria_api_types/codegen/` are now
