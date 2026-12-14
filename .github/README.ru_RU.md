@@ -11,27 +11,41 @@ RU | [EN](https://github.com/whynotix/anilibria-api-types/tree/main/README.md)
 
 ## Требования
 
-- Python `>=3.13` (через [Poetry](https://python-poetry.org/)).
+- Python `>=3.13,<4.0.0` (через [Poetry](https://python-poetry.org/)).
+- Установите проект и необязательные зависимости для разработки командой `poetry install --with dev`.
 - `.env` с `MAIN_FOLDER_NAME` (см. `.env.example`); `anilibria_api_types/config.py` читает его и падает без него.
+
+  ```bash
+  cp .env.example .env
+  ```
+
+После изменений зависимостей или групп зависимостей синхронизируйте `pyproject.toml` и `poetry.lock` командой `poetry lock`.
 
 ## Запуск codegen
 
 ```bash
-python -m anilibria_api_types.scripts.generate_methods
-python -m anilibria_api_types.scripts.generate_enums
-python -m anilibria_api_types.scripts.generate_errors
-python -m anilibria_api_types.scripts.generate_responses
+poetry run python -m anilibria_api_types.scripts.generate_methods
+poetry run python -m anilibria_api_types.scripts.generate_enums
+poetry run python -m anilibria_api_types.scripts.generate_errors
+poetry run python -m anilibria_api_types.scripts.generate_responses
 ```
 
-В Windows с Poetry-окружением добавьте префикс `.venv\Scripts\python.exe`. Пакет является namespace-пакетом PEP 420, поэтому запускайте через `-m` из корня репозитория.
+Пакет является namespace-пакетом PEP 420, поэтому запускайте модули через `-m` из корня репозитория.
 
 Или запустите весь конвейер (загрузит схему, затем запустит все четыре генератора — нужна сеть):
 
 ```bash
-python -m anilibria_api_types.main
+poetry run python -m anilibria_api_types.main
 ```
 
 Каждый генератор пишет в `anilibria_api_types/codegen/{methods,enums,errors,responses}/`. Схема кэшируется в `anilibria_api_types/temp/schema.json` (gitignored); заново скачать её можно через `validate_schema/download_schema.py`.
+
+Закоммиченное содержимое codegen нормализуется Ruff после генерации:
+
+```bash
+poetry run ruff check --fix --unsafe-fixes --exit-zero anilibria_api_types/codegen
+poetry run ruff format anilibria_api_types/codegen
+```
 
 ## Как это работает
 
@@ -43,9 +57,10 @@ python -m anilibria_api_types.main
 
 ## CI
 
-- `.github/workflows/codegen-refresh.yml` (еженедельно): перегенерирует codegen и, если он изменился, открывает PR с patch-bump версии в `pyproject.toml`.
-- `.github/workflows/automatic-release.yml`: после попадания новой версии в `main` создаёт GitHub Release с автоматически сгенерированными notes и запускает публикацию.
-- `.github/workflows/python-publish.yml`: собирает и публикует пакет в PyPI при GitHub Release; также вызывается автоматическим workflow.
+- `.github/workflows/codegen-refresh.yml` (ежемесячно, в первое число в 03:00 UTC, а также вручную): перегенерирует codegen в ветке `dev`, увеличит patch-версию при изменении сгенерированных файлов, обновит `poetry.lock` и откроет PR в `dev`.
+- `.github/workflows/apply-ruff-style.yml` (еженедельно по понедельникам в 04:00 UTC, а также вручную): применяет исправления и форматирование Ruff и открывает PR со стилем в `dev`.
+- `.github/workflows/automatic-release.yml`: после попадания новой версии в `main` создаёт GitHub Release, если версия новее последнего стабильного тега.
+- `.github/workflows/python-publish.yml`: собирает и публикует пакет в PyPI через Trusted Publishing при публикации GitHub Release или из workflow релиза.
 
 ## Лицензия
 
