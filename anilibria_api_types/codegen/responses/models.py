@@ -60,6 +60,52 @@ class UtilsPaginationSchemesMetaPaginationLinks(BaseModel):
     next: str | None = None
 
 
+class AccountsNotificationsV1UserNotificationRelease(BaseModel):
+    release_id: int | None = None
+    release: AccountsNotificationsV1UserNotificationReleaseRelease | None = (
+        None
+    )
+
+
+class AccountsNotificationsV1UserNotificationReleaseRelease(BaseModel):
+    id: int | None = None
+    alias: str | None = None
+    name: AccountsNotificationsV1UserNotificationReleaseReleaseName | None = (
+        None
+    )
+    year: int | None = None
+    poster: (
+        AccountsNotificationsV1UserNotificationReleaseReleasePoster | None
+    ) = None
+
+
+class AccountsNotificationsV1UserNotificationReleaseReleaseName(BaseModel):
+    main: str | None = None
+    english: str | None = None
+
+
+class AccountsNotificationsV1UserNotificationReleaseReleasePoster(BaseModel):
+    preview: str | None = None
+
+
+class AccountsNotificationsV1UserNotificationSettings(BaseModel):
+    is_available: bool | None = None
+    vapid_public_key: str | None = None
+    all: bool | None = None
+    favorites: bool | None = None
+    collections: list[AccountsUsersUserCollectionType] | None = None
+
+
+class AccountsNotificationsV1UserNotificationSubscription(BaseModel):
+    id: uuid.UUID | None = None
+    origin: str | None = None
+    browser: str | None = None
+    platform: str | None = None
+    is_standalone: bool | None = None
+    is_active: bool | None = None
+    created_at: dt.datetime | None = None
+
+
 class AccountsOtpLogin(BaseModel):
     token: str | None = None
 
@@ -949,6 +995,12 @@ ModelsComponentsImageWithOptimized.model_rebuild()
 UtilsPaginationSchemesMeta.model_rebuild()
 UtilsPaginationSchemesMetaPagination.model_rebuild()
 UtilsPaginationSchemesMetaPaginationLinks.model_rebuild()
+AccountsNotificationsV1UserNotificationRelease.model_rebuild()
+AccountsNotificationsV1UserNotificationReleaseRelease.model_rebuild()
+AccountsNotificationsV1UserNotificationReleaseReleaseName.model_rebuild()
+AccountsNotificationsV1UserNotificationReleaseReleasePoster.model_rebuild()
+AccountsNotificationsV1UserNotificationSettings.model_rebuild()
+AccountsNotificationsV1UserNotificationSubscription.model_rebuild()
 AccountsOtpLogin.model_rebuild()
 AccountsOtpGet.model_rebuild()
 AccountsOtpV1Otp.model_rebuild()
