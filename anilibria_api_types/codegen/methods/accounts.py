@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from anilibria_api_types.codegen.responses.models import (
+    AccountsNotificationsV1UserNotificationSettings,
     AccountsOtpGet,
     AccountsOtpLogin,
     AccountsUsersAuthLogin,
@@ -32,6 +33,7 @@ from anilibria_api_types.methods.base_method import BaseMethod
 
 if TYPE_CHECKING:
     import datetime as dt
+    import uuid
 
     from anilibria_api_types.codegen.enums.accounts import (
         AccountsUsersUserCollectionType,
@@ -486,6 +488,175 @@ class AccountsMethod(BaseMethod):
             "/accounts/users/me/profile", params=params
         )
         return UsersV1User.model_validate(response)
+
+    async def users_me_settings_notifications_get(
+        self,
+    ) -> AccountsNotificationsV1UserNotificationSettings:
+        """
+        Настройки уведомлений
+        """
+        response = await self.api.get(
+            "/accounts/users/me/settings/notifications"
+        )
+        return AccountsNotificationsV1UserNotificationSettings.model_validate(
+            response
+        )
+
+    async def users_me_settings_notifications_patch(
+        self,
+        origin: str,
+        type: str,
+        is_enabled: bool,
+        target: AccountsUsersUserCollectionType | None = None,
+    ) -> AccountsNotificationsV1UserNotificationSettings:
+        """
+        Изменить настройку уведомлений
+        :param origin: Origin запроса; должен совпадать с origin API
+        :param type: Тип настройки уведомлений
+        :param target: Тип коллекции
+        """
+        data = {"type": type, "is_enabled": is_enabled, "target": target}
+        response = await self.api.request(
+            "PATCH",
+            "/accounts/users/me/settings/notifications",
+            json_data=data,
+        )
+        return AccountsNotificationsV1UserNotificationSettings.model_validate(
+            response
+        )
+
+    async def users_me_settings_notifications_releases(
+        self, page: int | None = None, limit: int | None = None
+    ):
+        """
+        Список релизов в настройках уведомлений
+        :param page: Номер страницы
+        :param limit: Ограничение на количество элементов
+        """
+        params = {
+            k: v
+            for k, v in {"page": page, "limit": limit}.items()
+            if v is not None
+        }
+        return await self.api.get(
+            "/accounts/users/me/settings/notifications/releases", params=params
+        )
+
+    async def users_me_settings_notifications_releases_ids(
+        self,
+    ):
+        """
+        Идентификаторы релизов в настройках уведомлений
+        """
+        return await self.api.get(
+            "/accounts/users/me/settings/notifications/releases/ids"
+        )
+
+    async def users_me_settings_notifications_releases_releaseid_delete(
+        self, releaseid: int, origin: str
+    ):
+        """
+        Выключить уведомления о релизе
+        :param releaseid: Идентификатор релиза
+        :param origin: Origin запроса; должен совпадать с origin API
+        """
+        return await self.api.delete(
+            f"/accounts/users/me/settings/notifications/releases/{releaseid}"
+        )
+
+    async def users_me_settings_notifications_releases_releaseid_put(
+        self, releaseid: int, origin: str
+    ):
+        """
+        Включить уведомления о релизе
+        :param releaseid: Идентификатор релиза
+        :param origin: Origin запроса; должен совпадать с origin API
+        """
+        return await self.api.request(
+            "PUT",
+            f"/accounts/users/me/settings/notifications/releases/{releaseid}",
+        )
+
+    async def users_me_settings_notifications_subscriptions_get(
+        self,
+    ):
+        """
+        Список push-подписок
+        """
+        return await self.api.get(
+            "/accounts/users/me/settings/notifications/subscriptions"
+        )
+
+    async def users_me_settings_notifications_subscriptions_post(
+        self, origin: str, endpoint: str, keys: dict, is_standalone: bool
+    ):
+        """
+        Зарегистрировать push-подписку
+        :param origin: Origin запроса; должен совпадать с origin API
+        :param endpoint: Push-endpoint браузера
+        :param keys: Ключи push-подписки
+        :param is_standalone: Запущено ли приложение в standalone-режиме
+        """
+        data = {
+            "endpoint": endpoint,
+            "keys": keys,
+            "is_standalone": is_standalone,
+        }
+        return await self.api.post(
+            "/accounts/users/me/settings/notifications/subscriptions",
+            json_data=data,
+        )
+
+    async def users_me_settings_notifications_subscriptions_subscriptionid(
+        self, subscriptionid: uuid.UUID, origin: str
+    ):
+        """
+        Удалить push-подписку
+        :param subscriptionid: Идентификатор push-подписки
+        :param origin: Origin запроса; должен совпадать с origin API
+        """
+        return await self.api.delete(
+            f"/accounts/users/me/settings/notifications/subscriptions/{subscriptionid}"
+        )
+
+    async def users_me_settings_notifications_subscriptions_subscriptionid_test(
+        self, subscriptionid: uuid.UUID, origin: str
+    ):
+        """
+        Отправить тестовое уведомление
+        :param subscriptionid: Идентификатор push-подписки
+        :param origin: Origin запроса; должен совпадать с origin API
+        """
+        return await self.api.post(
+            f"/accounts/users/me/settings/notifications/subscriptions/{subscriptionid}/test"
+        )
+
+    async def users_me_settings_notifications_subscriptions_sync(
+        self,
+        origin: str,
+        endpoint: str,
+        keys: dict,
+        is_standalone: bool,
+        previous: dict | None = None,
+    ):
+        """
+        Синхронизировать push-подписку
+        :param origin: Origin запроса; должен совпадать с origin API
+        :param endpoint: Push-endpoint браузера
+        :param keys: Ключи push-подписки
+        :param is_standalone: Запущено ли приложение в standalone-режиме
+        :param previous: Предыдущие ключи подписки, если браузер их перевыпустил
+        """
+        data = {
+            "endpoint": endpoint,
+            "keys": keys,
+            "is_standalone": is_standalone,
+            "previous": previous,
+        }
+        return await self.api.post(
+            "/accounts/users/me/settings/notifications/subscriptions/sync",
+            json_data=data,
+        )
 
     async def users_me_views_history(
         self,
