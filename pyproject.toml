@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anilibria-api-types"
-version = "1.0.4"
+version = "1.0.5"
 description = ""
 authors = [
     {name = "whynotix",email = "semenbolotov414@gmail.com"}
@@ -30,7 +30,7 @@ Issues = "https://github.com/whynotix/anilibria-api-types/issues"
 optional = true
 
 [tool.poetry.group.dev.dependencies]
-ruff = "0.17.6"
+ruff = "0.17.8"
 
 [tool.setuptools.packages.find]
 where = ["."]
