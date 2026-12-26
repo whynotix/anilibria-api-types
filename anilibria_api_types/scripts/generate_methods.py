@@ -149,19 +149,24 @@ def _build_url(
     path: str, path_params: list[dict], enum_classes: set[str]
 ) -> str:
     if not path_params:
-        return f'"{path}"'
+        return repr(path)
 
     value_map = {
         param["name"]: _path_value(param["name"], param["type"], enum_classes)
         for param in path_params
     }
 
-    def replace(match: re.Match) -> str:
+    parts = []
+    last = 0
+    for match in re.finditer(r"\{([^}]+)\}", path):
+        parts.append(repr(path[last : match.start()]))
         cleaned = _clean_ident(match.group(1))
-        return "{" + value_map.get(cleaned, cleaned) + "}"
+        value = value_map.get(cleaned)
+        parts.append(f"str({value})" if value else repr(match.group(0)))
+        last = match.end()
+    parts.append(repr(path[last:]))
 
-    cleaned = re.sub(r"\{([^}]+)\}", replace, path)
-    return f'f"{cleaned}"'
+    return "(" + " + ".join(parts) + ")"
 
 
 def _path_value(name: str, type_str: str, enum_classes: set[str]) -> str:
@@ -188,7 +193,7 @@ def _method_docstring(params: list[dict], summary: str | None) -> str | None:
             lines.append(f":param {param['name']}: {param['description']}")
     if not lines:
         return None
-    return '\t\t"""\n\t\t' + "\n\t\t".join(lines) + '\n\t\t"""'
+    return "\t\t" + repr("\n".join(lines))
 
 
 def _method_body(
@@ -206,7 +211,7 @@ def _method_body(
 
     if query_params:
         items = ", ".join(
-            f'"{p["api_name"]}": {_query_value(p["name"], p["type"], enum_classes)}'
+            f"{p['api_name']!r}: {_query_value(p['name'], p['type'], enum_classes)}"
             for p in query_params
         )
         lines.append(
@@ -214,7 +219,7 @@ def _method_body(
         )
     if body_params:
         items = ", ".join(
-            f'"{p["api_name"]}": {p["name"]}' for p in body_params
+            f"{p['api_name']!r}: {p['name']}" for p in body_params
         )
         lines.append(f"{indent}data = {{{items}}}")
 
@@ -232,7 +237,7 @@ def _method_body(
             call_args.append("json_data=data")
     else:
         fn = "request"
-        prelude = f'"{verb.upper()}"'
+        prelude = repr(verb.upper())
         call_args = []
         if query_params:
             call_args.append("params=params")
